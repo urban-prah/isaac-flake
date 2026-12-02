@@ -11,8 +11,8 @@ Upstream `uv.lock` supplies Python dependencies and fixed artifacts. Nix builds
 an immutable dependency environment; there is no maintained wheel manifest or
 runtime installer. The full upstream source and official agent resources are
 stored in the derivation and copied automatically into a persistent writable
-workspace. See [PACKAGING.md](PACKAGING.md) for the dependency and runtime design,
-and [VERIFICATION.md](VERIFICATION.md) for the tested scope and limitations.
+workspace. See [PACKAGING.md](PACKAGING.md) for the dependency and runtime design
+and [known issues and limitations](#known-issues-and-limitations) below.
 
 ## Build and run
 
@@ -115,6 +115,31 @@ isaaclab -p examples/sensors/cameras.py --viz none
 An explicit script path into `/nix/store` still names an immutable file. Use the
 workspace path for examples that write beside their own script. Project scripts
 normally run from their project directory, preserving relative assets and logs.
+
+## Known issues and limitations
+
+- The bare `isaacsim-python isaacsim/smoke.py` run reported RTX initialization
+  errors because its default cache was inside the read-only Nix store. Simulation
+  time advanced, but that does not verify RTX rendering. The full `isaacsim` app
+  started with an explicit writable `--portable-root`; the IsaacLab launcher
+  already supplies one. The bare-cache failure remains unresolved.
+- The full-app `--/app/quitAfter=120` setting did not stop the December 2 headless
+  run before a controlled SIGINT at 370 seconds. Startup and exit succeeded;
+  automatic shutdown at the requested limit was not verified.
+- The legacy Gym `RecordVideo` / `rgb_array` path produced no frames in the
+  Early Access package. Its `ManagerBasedRLEnv.render()` returned `None`;
+  consumers needed `VideoRecorderCfg`. That historical result does not verify
+  video recording on this snapshot.
+- H1 reported unavailable CUDA/OpenGL interop and used its upstream copy
+  fallback. Cold RTX shader compilation and asset loading can take several
+  minutes. SDK `/usr/bin/lscpu`, extension and deprecation warnings remain.
+
+The December 2 OptiX check used NixOS and driver 595.71.05. Cartpole-Camera
+completed five training iterations with OptiX and separately with the default
+Newton Warp renderer. Windowed launches and input were not tested in that check.
+Theia downloaded model assets and code, so it was not an offline training test.
+These bounded runs do not establish policy quality, distributed training or
+warning-free operation.
 
 ## Consumer dependencies
 
