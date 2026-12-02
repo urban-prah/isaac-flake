@@ -1,5 +1,121 @@
 # IsaacLab verification
 
+## Newton OptiX local patch, 2026-12-02
+
+Tested packaging base commit `4c963c73e21da1603a48f57cea1e11ba113ca234`
+plus the uncommitted addition of `"optix"` to `selected.isaaclab-dev` in
+`dependencies.nix`. The SHA-256 of `git diff -- isaaclab/dependencies.nix` was
+`01cf1a73c5c0e7f89c73026e6974754bfbc7ded806bf092f5741aba6ddcbf129`.
+The IsaacLab source remains `968fb369b72b5b17d1d1fc7ad17c834d2bc23ef0`.
+No lock, upstream source, launcher or dependency override changed. The runtime
+workspace's `source/` tree and official training entry point matched the pinned
+source in a post-run comparison.
+
+The host was NixOS x86_64 with an NVIDIA RTX PRO 5000 Blackwell and driver
+595.71.05. Before testing, an existing simulator process was terminated with
+explicit user permission. Runtime checks ran serially under the shared lock.
+The previous simulator process had exited before each run. Available host RAM
+was about 10 GiB and free GPU memory exceeded 47 GiB before the first run;
+headroom was checked again between runs.
+
+### Source and native-wheel findings
+
+[Upstream PR #9189](https://github.com/isaac-sim/IsaacLab/pull/9189), merged on
+December 1, selects the existing extra in container images. The pinned
+`pyproject.toml` already defines `optix = ["newton[optix]"]`. Its lock supplies
+Python 3.12 Linux x86_64 wheels for `warp-optix` 0.3.0 and `pyoptix` 9.1.1.
+Nix fetched those hashed artifacts without changing the lock.
+
+Both wheel extensions passed the existing autoPatchelf rules. ELF inspection
+showed standard C/C++ runtime dependencies; PyOptiX also links `libcuda.so.1`,
+which the shared override already defers to the host. Both extensions name
+`libnvoptix.so.1` for dynamic loading. Isaac Sim's environment already exports
+the pinned nixpkgs `addDriverRunpath.driverLink` library directory,
+`/run/opengl-driver/lib`. This host supplies CUDA and OptiX there. No new
+system library input, ignored dependency, RPATH or host-path override was needed.
+The minimum 590-series driver requirement comes from upstream, not these builds.
+
+### Commands and results
+
+Build commands ran from the repository root:
+
+```sh
+nix build .#isaaclab .#isaacsim --out-link /tmp/isaac-optix-verification/result -L
+nix flake check --option allow-import-from-derivation false -L
+```
+
+Both exited 0. Metadata, consumer-extra, workspace, BLAS-fork and Nix lint checks
+passed. The resulting IsaacLab output was
+`/nix/store/yrj3a4szpj26s7svvcrw1jv3clhyvsfy-isaaclab-3.1.0-pre`.
+An independent build of the unmodified base commit also exited 0 and produced
+exactly that output:
+
+```sh
+nix build --impure --expr 'let flake = builtins.getFlake "git+file:///home/urban/.local/share/dirigent/workspaces/dirigent-ff0ee103?rev=4c963c73e21da1603a48f57cea1e11ba113ca234"; in flake.lib.mkIsaacLab { extraDependencies.isaaclab-dev = ["optix"]; }' --out-link /tmp/isaac-optix-verification/consumer -L
+```
+
+Default inclusion and consumer-only selection therefore use the same dependency
+graph and fixups.
+
+Every runtime command below had this exact prefix, with logs and exit statuses
+saved under `/tmp/isaac-optix-verification`:
+
+```sh
+flock -x "$XDG_RUNTIME_DIR/isaac-runtime-verification.lock" timeout --signal=TERM --kill-after=30s 600s env -u DISPLAY WAYLAND_DISPLAY=/tmp/dirigent-screen-2b7c7e6c/wayland-1
+```
+
+The two official training commands ran in `/tmp/isaac-optix-verification`:
+
+```sh
+./result/bin/isaaclab train --rl_library rsl_rl --task Isaac-Cartpole-Camera --num_envs 16 --max_iterations 5 --viz none physics=newton_mjwarp renderer=newton_optix presets=theia_tiny
+./result/bin/isaaclab train --rl_library rsl_rl --task Isaac-Cartpole-Camera --num_envs 16 --max_iterations 5 presets=theia_tiny
+```
+
+Both exited 0 after five iterations and 1,280 environment steps, saved
+`model_4.pt`, and reported `SimulationContext cleared`. Saved environment
+configurations record `renderer_type: newton_optix` and `newton_warp`,
+respectively. The second run left physics, renderer and viewer at their defaults.
+Both used Newton MuJoCo Warp physics and no window. The shared implementation
+logs `NewtonWarpRenderer` even for OptiX; its configuration selects
+`SensorCamera(..., backend="optix")`. The OptiX run is actual GPU training
+evidence, not an import-only probe. It does not establish policy quality.
+
+The smoke commands ran from the repository root:
+
+```sh
+/tmp/isaac-optix-verification/result-1/bin/isaacsim-python isaacsim/smoke.py --output /tmp/isaac-optix-verification/isaacsim-smoke.json
+/tmp/isaac-optix-verification/result/bin/isaaclab -p isaaclab/smoke.py --output /tmp/isaac-optix-verification/isaaclab-smoke.json
+```
+
+Both exited 0. Isaac Sim completed 120 updates and advanced simulation time to
+1.9999999999999978 seconds. IsaacLab completed three Kit updates, native probes,
+CUDA matrix multiplication and finite CuDNN forward/backward checks.
+
+The bare Isaac Sim smoke also logged failed RTX initialization because its
+default cache path was inside the read-only Nix store. Its successful timeline
+assertion does not establish RTX rendering. This is separate from the Newton
+OptiX run. The IsaacLab smoke used its existing writable cache hook.
+
+The full packaged application ran from the repository root with the same lock,
+timeout and private-display prefix:
+
+```sh
+/tmp/isaac-optix-verification/result-1/bin/isaacsim --no-window --portable-root /tmp/isaac-optix-verification/kit --/app/quitAfter=120
+```
+
+It reported `Isaac Sim Full App is loaded` and `app ready` at about 140 seconds.
+The frame limit had not stopped it by 370 seconds, so the test process received
+SIGINT and exited 0. The explicit writable portable root avoided the smoke's
+read-only shader-cache failure. This verifies headless startup and controlled
+exit, not automatic exit at the requested frame limit. The bare-cache failure
+remains unresolved; these results are not an unrestricted runtime-verification
+pass.
+
+Windowed launches were not tested. The private test screen supports Wayland
+only, while the packaged Kit windowing uses X11. The real desktop was not used.
+Theia model weights and code were downloaded through upstream's feature-extractor
+path; this was not an offline training test. Existing SDK warnings remain.
+
 ## Release/3.1.0 snapshot, 2026-11-27
 
 IsaacLab source `968fb369b72b5b17d1d1fc7ad17c834d2bc23ef0` was tested with

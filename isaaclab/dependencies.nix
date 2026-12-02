@@ -153,7 +153,7 @@
     nativeWheelOverrides
   ]);
   selected = {
-    isaaclab-dev = ["skrl" "sb3" "rl-games" "test" "video" "wandb" "ovrtx"];
+    isaaclab-dev = ["skrl" "sb3" "rl-games" "test" "video" "wandb" "ovrtx" "optix"];
     # Keyboard teleop and task configs need these workspace modules. Select their
     # metadata without the XR extras that also install a second Isaac Sim.
     isaaclab-teleop = [];
