@@ -30,9 +30,10 @@ same definition, producing a separate immutable environment.
 ## Dependency provenance
 
 The official lock supplies core and the `skrl`, `sb3`, `rl-games`, `test`,
-`video`, `wandb` and `ovrtx` extras. Core includes RSL-RL and the Newton viewer.
+`video`, `wandb`, `ovrtx` and `optix` extras. Core includes RSL-RL and the Newton viewer.
 OVRTX supplies the renderer used by the official H1 demo's default Newton RTX
-viewer. Teleop and Mimic workspace modules are included for keyboard teleoperation
+viewer. The separate `optix` extra supplies `warp-optix` 0.3.0 and `pyoptix` 9.1.1
+for `renderer=newton_optix` camera tasks. Teleop and Mimic workspace modules are included for keyboard teleoperation
 and task configurations. The complete Mimic and XR/CloudXR extras, OvPhysX runtime
 and extra viewer frameworks are not selected. Linux x86_64 uses the locked CUDA 13.0
 PyTorch artifacts. Source-only packages retain their locked
@@ -71,8 +72,29 @@ Torch plugin still links the CUDA 12 runtime even though IsaacLab uses CUDA 13.
 Torchaudio and Open3D need explicit native Torch dependency edges omitted from
 their metadata. CuDNN receives `$ORIGIN` through autoPatchelf's `appendRunpaths`
 so its dynamically loaded sibling components resolve without a global library path.
-Only `libcuda.so.1` is deferred to the host driver; other missing libraries fail
-builds. The Open3D ML Torch plugin's execution is outside the verified scope.
+Only `libcuda.so.1` is deferred to the host driver; other missing linked libraries
+fail builds. The OptiX wheels need no additional fixups beyond these shared rules.
+They load `libnvoptix.so.1` dynamically. The packaged launcher already exposes
+`/run/opengl-driver/lib` through Isaac Sim's environment, so both CUDA and OptiX
+resolve from the host driver. OptiX 9.1 requires a 590-series or newer NVIDIA
+driver. Importing through the bare dependency environment does not establish this
+launcher contract. The Open3D ML Torch plugin's execution is outside the verified scope.
+
+Selecting `optix` by default lets official camera tasks use that renderer without
+consumer setup. On the tested snapshot, the two packages add about 6.1 MiB to the
+closure. They add NVIDIA OptiX license terms through `warp-optix`; selecting the
+extra does not change any task's default renderer. To keep it consumer-only instead, omit
+`"optix"` from `selected.isaaclab-dev` and use the existing composition API:
+
+```nix
+isaac-flake.lib.mkIsaacLab {
+  extraDependencies.isaaclab-dev = ["optix"];
+}
+```
+
+`extraDependencies` unions extras with the default selection, preserving OVRTX.
+It cannot remove a default extra. `pythonOverrides` still applies after the
+shared dependency overrides. Neither approach needs a new option or lock update.
 
 The dependency check enumerates installed metadata, including Nix-symlinked
 distributions, and validates versions, Python/platform markers, requested extras

@@ -65,7 +65,8 @@ nix run github:urban-prah/isaac-flake#isaacsim
 - **IsaacLab writable source**: The package initializes a persistent source workspace
   while its simulator and dependencies stay in the store. Upstream Python/.kit files
   stay unchanged. See [IsaacLab packaging](./isaaclab/PACKAGING.md) for the startup
-  workaround and [verification](./isaaclab/VERIFICATION.md) for the video API limitation.
+  workaround and [known limitations](./isaaclab/README.md#known-issues-and-limitations)
+  for runtime and video API issues.
 
 ## Contributing
 
