@@ -1,7 +1,7 @@
 # Record headless Cartpole video
 
 Use the packaged launcher and `VideoRecorderCfg`, not Gymnasium `RecordVideo`.
-The pinned manager-based environment returns `None` for `render("rgb_array")`.
+The pinned manager-based environment returns `None` from `render()` in `rgb_array` mode.
 This example records sensor RGB and a separate third-person view during zero-action
 simulation. It does not train a policy or record the model's normalized observations.
 
@@ -161,8 +161,18 @@ checks NixOS encoder execution, not scene capture or GPU initialization.
 Build `.#isaaclab` and `.#isaacsim` and run `nix flake check` first. Follow `AGENTS.md`
 for the full packaged application, both smokes, and official-example runs. Serialize
 all GPU commands with the same lock used above. Run the official recorder tutorial
-through the packaged launcher as well as this smaller example. Keep the official
-tutorial's default renderer and test documented alternatives separately.
+through the packaged launcher as well as this smaller example. In the development
+shell, run its sensor-only example without overriding its default RTX renderer:
+
+```sh
+flock -x "$XDG_RUNTIME_DIR/isaac-runtime-verification.lock" \
+	timeout --signal=INT --kill-after=30s 600s \
+	isaaclab -p "$ISAAC_LAB_DIR/scripts/tutorials/07_visualizers/run_video_recording.py" \
+	--example 2 --num_envs 1
+```
+
+The tutorial runs 115 steps and records 100 steps at 30 fps. Test documented
+alternative renderers separately; a successful Warp run cannot verify its RTX default.
 
 Record the exact commit, commands, exit codes, log locations, and MP4 probe results.
 Separate source compatibility, CPU encoding, GPU capture, and visual inspection.

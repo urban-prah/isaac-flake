@@ -38,6 +38,7 @@ if args.max_steps < 5 + args.video_length:
 sys.argv = [sys.argv[0]]
 task = "Isaac-Cartpole-Camera"
 env_cfg, _ = resolve_task_config(task, "", overrides=overrides)
+env_cfg.seed = 42
 env_cfg.scene.num_envs = 1
 env_cfg.scene.tiled_camera.width = 256
 env_cfg.scene.tiled_camera.height = 256
@@ -75,6 +76,7 @@ env_cfg.video_recorders = [
 ]
 
 with launch_simulation(env_cfg, {"headless": True}):
+    print(f"Sensor renderer: {env_cfg.scene.tiled_camera.renderer_cfg.renderer_type}", flush=True)
     env = gym.make(task, cfg=env_cfg)
     try:
         env.reset(seed=42)
