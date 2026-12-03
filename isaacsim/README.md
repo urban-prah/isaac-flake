@@ -27,13 +27,30 @@ cd $(dirname $(realpath $(which isaacsim)))
 ./isaac-sim.newton.sh
 ```
 
+## Python runtime defaults
+
+`isaacsim-python` gives `SimulationApp` a writable default portable root at
+`${XDG_DATA_HOME:-$HOME/.local/share}/isaacsim`. This keeps Kit caches, data, and
+logs outside the immutable installation. Set `ISAACSIM_PORTABLE_ROOT` to choose
+another root. Explicit `--portable-root` arguments, including `extra_args` in the
+`SimulationApp` configuration, take precedence.
+
+Downloaded extensions default to
+`${XDG_DATA_HOME:-$HOME/.local/share}/isaacsim/extscache`;
+`ISAACSIM_EXTSCACHE` or an explicit `--ext-folder` overrides that location.
+The shared startup hook also serves IsaacLab, which retains its separate
+`isaaclab` portable root and `ISAACLAB_PORTABLE_ROOT` override. Upstream SDK
+Python files remain unchanged. Caller Python paths stay ahead of the hook.
+
+`nix flake check` tests these startup defaults and explicit overrides without
+starting Kit. The manual smoke below still checks real GPU startup.
+
 ## Changes
 
-1. Dynamic linking 
-   isn't supported on Nix that's why we use patchelf to set interpreter paths
-   to prebuilt binaries like `isaacsim.ros2.core.check` which are invoked by
-   extensions. We use the `patchExtra` argument to specify binaries relative to
-   the isaacsim root directory.
+1. ELF interpreter paths
+   Kit, the bundled Python executables, and `isaacsim.ros2.core.check` use the
+   Nix dynamic linker instead of `/lib64/ld-linux-x86-64.so.2`. The `patchExtra`
+   argument adds binaries relative to the installation root.
 
    `extraLibs` will be added to LD_LIBRARY_PATH for entrypoints:
     - kit/kit
@@ -67,6 +84,10 @@ cd $(dirname $(realpath $(which isaacsim)))
    via `ros.patch`. Previously it didn't work by just setting `ROS_DISTRO`.
 
 ## Known issues
+
+- The SDK still probes the hard-coded `/usr/bin/lscpu` path. Its warning does not
+  mean that `lscpu` is absent from PATH; the native plugin uses `execv` directly.
+  No global filesystem shim or FHS environment is installed by this package.
 
 - `jupyter_notebook.sh` is **broken**.
   It runs `pip install --upgrade jupyter` against the bundled interpreter

@@ -49,6 +49,7 @@ in
         --set ISAAC_SIM_DIR ${isaacsim}/isaacsim \
         --set PYTHONDONTWRITEBYTECODE 1 \
         --set-default PYGLFW_LIBRARY_VARIANT x11 \
+        --run 'export ISAACLAB_PORTABLE_ROOT="''${ISAACLAB_PORTABLE_ROOT:-''${XDG_DATA_HOME:-$HOME/.local/share}/isaaclab}"' \
         --run 'source ${isaacsim}/bin/isaacsim-env' \
         --prefix PYTHONPATH : ${environment}/lib/python3.12/site-packages
     '';

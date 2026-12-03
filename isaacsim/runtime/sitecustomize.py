@@ -1,4 +1,4 @@
-"""Supply writable Kit defaults for the immutable IsaacLab installation.
+"""Supply writable Kit defaults for the immutable Isaac Sim and IsaacLab installations.
 
 Kit launch sources stay unchanged. This hook delays Kit configuration until
 Isaac Sim's SimulationApp module loads.
@@ -32,7 +32,10 @@ def _configure(module):
         arguments = list(original_argv)
         data_home = Path(os.environ.get("XDG_DATA_HOME", str(Path.home() / ".local/share")))
         supplied = arguments + list(self.config.get("extra_args", []))
-        portable_root = Path(os.environ.get("ISAACLAB_PORTABLE_ROOT", str(data_home / "isaaclab")))
+        portable_root = Path(os.environ.get(
+            "ISAACLAB_PORTABLE_ROOT",
+            os.environ.get("ISAACSIM_PORTABLE_ROOT", str(data_home / "isaacsim")),
+        ))
         extension_cache = Path(os.environ.get("ISAACSIM_EXTSCACHE", str(data_home / "isaacsim/extscache")))
         if not any(argument.partition("=")[0] == "--portable-root" for argument in supplied):
             portable_root.mkdir(parents=True, exist_ok=True)

@@ -92,6 +92,13 @@
       mcp = self.packages.${pkgs.stdenv.hostPlatform.system}.isaacsim-mcp;
     in {
       inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) isaaclab;
+      isaacsim-runtime-defaults =
+        pkgs.runCommand "isaacsim-runtime-defaults-check" {
+          nativeBuildInputs = [pkgs.python312];
+        } ''
+          python ${./isaacsim/tests/runtime-defaults.py} \
+            ${self.packages.${pkgs.stdenv.hostPlatform.system}.isaacsim} > "$out"
+        '';
       isaaclab-dependencies = self.packages.${pkgs.stdenv.hostPlatform.system}.isaaclab.tests.dependencies;
       # Keep the fork regression in flake check; the manual Kit smoke needs a GPU.
       isaaclab-openblas-fork =

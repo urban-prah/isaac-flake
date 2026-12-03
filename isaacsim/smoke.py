@@ -29,9 +29,13 @@ app = SimulationApp({
     "enable_crashreporter": False,
 })
 
+import carb.tokens
 import omni.timeline
 import omni.usd
 from pxr import Gf, UsdGeom, UsdLux, UsdPhysics
+
+cache = Path(carb.tokens.get_tokens_interface().resolve("${cache}"))
+assert cache.is_dir() and os.access(cache, os.W_OK), f"Kit cache is not writable: {cache}"
 
 stage = omni.usd.get_context().get_stage()
 assert stage is not None, "No USD stage after startup"
@@ -78,6 +82,8 @@ result_json = json.dumps({
     "install": str(install),
     "version": (install / "VERSION").read_text().strip(),
     "headless": not args.gui,
+    "cache": str(cache),
+    "cache_writable": True,
     "cuda_gpu": args.gpu,
     "multi_gpu_rendering": False,
     "updates": 120,

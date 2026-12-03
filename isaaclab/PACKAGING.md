@@ -12,7 +12,7 @@ The launcher uses the simulator's bundled Python without activating a virtualenv
 - `dependencies.nix` loads upstream `uv.lock` with uv2nix, defines source build
   systems, editable workspace metadata and the required compatibility overrides.
 - `environment.nix` composes the selected and consumer dependency graphs with
-  `mkVirtualEnv`, installs the startup hook and creates the metadata check.
+  `mkVirtualEnv`, installs the shared Isaac Sim startup hook and creates the metadata check.
 - `python.nix` wraps Nix's ELF loader around the simulator's Python 3.12 binary
   with explicit native-library paths.
 - `workspace.nix` and `runtime/workspace.py` package the source initializer with
@@ -112,14 +112,18 @@ is published atomically. A source marker prevents overwriting an unrelated or
 differently versioned directory. Existing edits survive subsequent launches;
 a different source derivation receives a separate default workspace.
 
-Python dependencies arrive through `PYTHONPATH`. The startup hook processes
-standard `.pth` files, including cmeel and editable metadata. This exposes
+Python dependencies arrive through `PYTHONPATH`. The common hook in
+`../isaacsim/runtime/sitecustomize.py` is installed in both runtimes. Isaac Sim
+appends its hook path so the Lab environment and caller paths retain priority.
+The hook processes standard `.pth` files, including cmeel and editable metadata. This exposes
 Pinocchio's native prefix without requiring a consumer-specific startup hook.
 The CLI's virtualenv guard and upstream Python/.kit files are not patched.
 
 The hook delays Kit defaults until SimulationApp starts after user argument
 parsing. It supplies writable portable and extension-cache locations while
-preserving explicit settings. Its wrapping of a private SimulationApp method is
+preserving explicit settings. The Lab wrapper supplies its existing
+`ISAACLAB_PORTABLE_ROOT` default; bare Sim uses `ISAACSIM_PORTABLE_ROOT` or its
+user-data directory. Its wrapping of a private SimulationApp method is
 an existing compatibility workaround that must be reviewed on simulator upgrades.
 For Lab experiences it defaults rendering to one GPU unless explicitly configured;
 CUDA device visibility stays unchanged. GLFW defaults to X11 and honors an explicit

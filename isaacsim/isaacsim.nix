@@ -48,7 +48,8 @@
     "kit/python/bin/python3.12"
   ];
   patchBins =
-    [
+    wrapBins
+    ++ [
       "exts/isaacsim.ros2.core/bin/isaacsim.ros2.core.check"
     ]
     ++ patchExtra;
@@ -131,6 +132,8 @@ in
           export EXP_PATH="$ISAACSIM/apps"
           source "$ISAACSIM/setup_ros_env.sh"
           source "$ISAACSIM/setup_python_env.sh"
+          # Keep caller/Lab paths ahead of the common startup hook.
+          export PYTHONPATH="$PYTHONPATH:${placeholder "out"}/lib/python3.12/site-packages"
         '';
     in
       # bash
@@ -142,6 +145,7 @@ in
         # Binaries
         mkdir -p "$ISAAC"
         mkdir -p "$out/bin"
+        install -Dm644 ${./runtime/sitecustomize.py} "$out/lib/python3.12/site-packages/sitecustomize.py"
         mkdir -p $out/share/applications
         # Keep Kit dialogs independent of the bundled ROS/OpenSSL libraries.
         makeWrapper ${lib.getExe zenity} "$out/libexec/isaacsim/zenity" \
