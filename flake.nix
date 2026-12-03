@@ -93,6 +93,16 @@
     in {
       inherit (self.packages.${pkgs.stdenv.hostPlatform.system}) isaaclab;
       isaaclab-dependencies = self.packages.${pkgs.stdenv.hostPlatform.system}.isaaclab.tests.dependencies;
+      # Exercise the actual wheel encoder without starting a simulator or GPU.
+      isaaclab-video-encoding =
+        pkgs.runCommand "isaaclab-video-encoding-check" {
+          nativeBuildInputs = [
+            self.packages.${pkgs.stdenv.hostPlatform.system}.isaaclab.environment
+            pkgs.ffmpeg-headless
+          ];
+        } ''
+          python ${./isaaclab/tests/video-encoding.py} > "$out"
+        '';
       # Keep the fork regression in flake check; the manual Kit smoke needs a GPU.
       isaaclab-openblas-fork =
         pkgs.runCommandCC "isaaclab-openblas-fork-check" {
