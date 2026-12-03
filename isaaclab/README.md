@@ -32,6 +32,10 @@ framework imports, matrix multiplication and CuDNN convolution forward/backward
 on each visible CUDA device. It is a manual runtime check;
 `nix flake check` does not start the simulator or require a GPU.
 
+[Record headless video](VIDEO.md) has a bounded Cartpole example for camera RGB
+and third-person footage, renderer comparisons, and MP4 validation commands.
+The GPU-free flake checks also test the packaged MoviePy H.264 encoder.
+
 `isaaclab` invokes the official Python console CLI with Isaac Sim's bundled
 Python 3.12. It exports `ISAAC_LAB_DIR` and `ISAAC_SIM_DIR`, clears external
 virtual/Conda environment selection and preserves the caller's working directory.
@@ -126,10 +130,10 @@ normally run from their project directory, preserving relative assets and logs.
 - The full-app `--/app/quitAfter=120` setting did not stop the December 2 headless
   run before a controlled SIGINT at 370 seconds. Startup and exit succeeded;
   automatic shutdown at the requested limit was not verified.
-- The legacy Gym `RecordVideo` / `rgb_array` path produced no frames in the
-  Early Access package. Its `ManagerBasedRLEnv.render()` returned `None`;
-  consumers needed `VideoRecorderCfg`. That historical result does not verify
-  video recording on this snapshot.
+- The legacy Gym `RecordVideo` / `rgb_array` path does not supply frames from
+  this snapshot's `ManagerBasedRLEnv.render()`. Use `VideoRecorderCfg` instead;
+  see [headless video recording](VIDEO.md). The upstream writer logs encoding
+  failures rather than raising them, so validate the MP4 files even after exit 0.
 - H1 reported unavailable CUDA/OpenGL interop and used its upstream copy
   fallback. Cold RTX shader compilation and asset loading can take several
   minutes. SDK `/usr/bin/lscpu`, extension and deprecation warnings remain.
@@ -140,6 +144,43 @@ Newton Warp renderer. Windowed launches and input were not tested in that check.
 Theia downloaded model assets and code, so it was not an offline training test.
 These bounded runs do not establish policy quality, distributed training or
 warning-free operation.
+
+### Video verification on December 3, 2026
+
+The recording implementation was tested at
+`55e7d07cab7c3d502a74523172d0c723cc8f44df` on NixOS with an RTX PRO 5000 Blackwell
+and driver 595.71.05. [Commands and configuration](VIDEO.md) use the packaged
+launcher, the shared runtime lock, and bounded headless runs. No package pins,
+encoder overrides, or upstream sources changed.
+
+| Sensor renderer | Third-person capture | Result |
+| --- | --- | --- |
+| Newton Warp, the default | Newton OpenGL | Both MP4 streams verified |
+| Newton OptiX | Newton OpenGL | Both MP4 streams verified |
+| Isaac Sim RTX with PhysX | Kit | Both MP4 streams verified |
+
+Each example ran 125 environment steps and exited 0. `ffprobe` counted 60 H.264
+frames at 30 fps and 2.0 seconds per stream. Sensor images were 256 × 256;
+third-person images were 640 × 480. Full software decoding exited 0. Sampled
+frames showed motion. Newton's sensor images had low-contrast, simplified shading;
+Kit used different materials and lighting. This is not a pixel-parity or speed test.
+Sensor-only capture and the default invocation in a fresh directory also passed.
+
+The official recorder tutorial, example 2 with one environment and its default
+RTX renderer, exited 0 and produced 100 frames at 256 × 256, 30 fps, and 3.333 seconds.
+Official Cartpole-Camera `zero_agent` recording passed with default Warp and OptiX,
+each producing 120 frames at 96 × 96, 60 fps, and 2.0 seconds. Both builds, the
+GPU-free flake checks, and the Lab GPU smoke passed. The full headless Sim app
+exited 0 after a temporary script posted quit after 120 updates, with
+`--/app/file/ignoreUnsavedOnExit=true`; this does not verify `/app/quitAfter`.
+
+The bare Sim smoke exited 0 and advanced time by two seconds, but still logged the
+read-only-cache and RTX initialization failures listed above. This blocks an
+unrestricted runtime-verification claim. An exploratory OVRTX third-person capture
+encoded but was too dark to recommend, so the example does not expose that mode.
+Windowed launches, input, cold/offline startup, training with recording, recurring
+clip schedules, and retention deletion were not verified. Assets and shader caches
+were warm. Kit is deprecated upstream in 3.1, with removal announced for 3.2.
 
 ## Consumer dependencies
 
