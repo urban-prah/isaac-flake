@@ -26,7 +26,7 @@ parser.add_argument("--max_steps", type=int, default=125)
 parser.add_argument("--video_length", type=int, default=120, help="Environment steps per clip.")
 parser.add_argument("--frame_stride", type=int, default=2)
 parser.add_argument("--fps", type=int, default=30, help="Playback rate, independent of simulation speed.")
-parser.add_argument("--capture", choices=("newton_gl", "newton_rtx", "kit", "sensor"), default="newton_gl")
+parser.add_argument("--capture", choices=("newton_gl", "kit", "sensor"), default="newton_gl")
 args, overrides = setup_preset_cli(parser)
 if min(args.max_steps, args.video_length, args.frame_stride, args.fps) < 1:
     parser.error("Step counts, frame_stride, and fps must be positive.")
@@ -45,10 +45,7 @@ env_cfg.scene.tiled_camera.height = 256
 sources = [("sensor:tiled_camera:rgb", "camera")]
 env_cfg.sim.visualizer_cfgs = []
 if args.capture != "sensor":
-    backend = (
-        KitBackendCfg() if args.capture == "kit"
-        else NewtonGLBackendCfg(initial_renderer="rtx" if args.capture == "newton_rtx" else "opengl")
-    )
+    backend = KitBackendCfg() if args.capture == "kit" else NewtonGLBackendCfg()
     env_cfg.sim.visualizer_cfgs = [
         VisualizerCfg(
             backend=backend,

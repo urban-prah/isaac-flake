@@ -43,10 +43,9 @@ nix develop --command flock -x "$XDG_RUNTIME_DIR/isaac-runtime-verification.lock
 	physics=isaacsim_physx renderer=isaacsim_rtx --output /tmp/isaac-video-kit
 ```
 
-Use `--capture sensor` to omit the third-person view. `--capture newton_rtx`
-selects an OVRTX third-person camera, not an OptiX sensor renderer. That mode needs
-the packaged `ovrtx` extra and a kitless physics backend. It is not equivalent to
-`renderer=newton_optix` and does not prove that the OpenGL or Kit paths work.
+Use `--capture sensor` to omit the third-person view. Newton OptiX and Warp select
+the sensor renderer; neither changes the OpenGL third-person view. The upstream
+`newton_rtx` visualizer uses OVRTX, a separate renderer, not Newton OptiX.
 The script always runs headlessly; do not add `--headless`, `--viz`, or `--enable_cameras`.
 
 Change the clip budget with `--max_steps`, `--video_length`, `--frame_stride`, and
