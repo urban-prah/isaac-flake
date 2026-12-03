@@ -15,8 +15,10 @@ Before proposing a change or publishing a PR revision:
   Builds, import probes and custom smokes do not replace official-example runs.
 
 Run Isaac Sim and IsaacLab instances serially, including across agent threads.
-Hold `flock -x "$XDG_RUNTIME_DIR/isaac-runtime-verification.lock"` around each
-bounded runtime command. Coordinate existing runs before adopting the lock.
+Hold `flock --close -x "$XDG_RUNTIME_DIR/isaac-runtime-verification.lock"` around
+each bounded runtime command. The parent retains the lock; `--close` prevents
+background Hub processes from inheriting it. Coordinate existing runs before
+adopting the lock.
 Confirm the previous test process has exited, and check host RAM and GPU memory
 headroom. The lock does not cover human-launched apps; do not terminate a user's
 simulator to make room for a test.

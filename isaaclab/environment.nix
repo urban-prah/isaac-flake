@@ -26,7 +26,7 @@
     dependencies = dependencySpec;
   });
   runtimeHook = builtins.path {
-    path = ./runtime/sitecustomize.py;
+    path = ../isaacsim/runtime/sitecustomize.py;
     name = "isaaclab-sitecustomize.py";
   };
   checkRequirements = builtins.path {
