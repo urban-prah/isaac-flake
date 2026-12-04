@@ -63,7 +63,9 @@ in
     meta = {
       description = "IsaacLab with an offline uv2nix environment for Isaac Sim";
       homepage = "https://github.com/isaac-sim/IsaacLab/tree/${revision}";
-      license = lib.licenses.bsd3;
+      # The copied source includes Apache-licensed Mimic and separately licensed assets.
+      license = with lib.licenses; [bsd3 asl20 unfree];
+      hydraPlatforms = [];
       platforms = ["x86_64-linux"];
       mainProgram = "isaaclab";
     };

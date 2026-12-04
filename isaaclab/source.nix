@@ -11,6 +11,10 @@ stdenvNoCC.mkDerivation {
   inherit version src;
   dontConfigure = true;
   dontBuild = true;
+  meta = {
+    license = with lib.licenses; [bsd3 asl20 unfree];
+    hydraPlatforms = [];
+  };
   installPhase = ''
     runHook preInstall
     mkdir -p "$out/isaaclab"

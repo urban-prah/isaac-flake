@@ -36,6 +36,10 @@
   src = fetchurl {
     url = "https://downloads.isaacsim.nvidia.com/isaac-sim-standalone-${version}-linux-x86_64.zip";
     hash = "sha256-qsT5Bl821W9WplI5MXEPrT6pw+XusGe3gfpTCY/PGfI=";
+    meta = {
+      license = lib.licenses.unfree;
+      hydraPlatforms = [];
+    };
   };
   patches = [./ros.patch];
 
@@ -204,7 +208,9 @@ in
       downloadPage = "https://docs.isaacsim.omniverse.nvidia.com/${version}/installation/download.html";
       changelog = "https://docs.isaacsim.omniverse.nvidia.com/${version}/overview/release_notes.html";
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-      license = with lib.licenses; [asl20];
+      # The standalone archive also contains separately licensed Kit components.
+      license = with lib.licenses; [asl20 unfree];
+      hydraPlatforms = [];
       maintainers = [];
       platforms = ["x86_64-linux"];
       mainProgram = pname;
