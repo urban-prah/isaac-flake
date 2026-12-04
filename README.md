@@ -24,8 +24,8 @@ available in the default development shell.
 ## Licensing
 
 This repository is licensed under the [MIT License](./LICENSE). The packaged
-NVIDIA software has separate terms. Read the [package licensing audit](./LICENSING.md)
-before using or distributing the packages.
+NVIDIA software has separate terms. Read the package licensing audit in
+[LICENSE](./LICENSE) before using or distributing the packages.
 
 ## Usage
 

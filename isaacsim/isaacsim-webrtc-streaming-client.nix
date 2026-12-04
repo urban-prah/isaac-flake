@@ -127,7 +127,7 @@ in
       homepage = "https://docs.isaacsim.omniverse.nvidia.com/${version}/installation/manual_livestream_clients.html";
       downloadPage = "https://docs.isaacsim.omniverse.nvidia.com/${version}/installation/download.html#isaac-sim-latest-release";
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-      license = lib.licenses.unfree; # See LICENSING.md for the 2.0.0 terms.
+      license = lib.licenses.unfree; # See LICENSE for the 2.0.0 terms.
       hydraPlatforms = [];
       maintainers = [];
       platforms = ["x86_64-linux"];
