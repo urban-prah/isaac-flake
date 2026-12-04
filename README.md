@@ -21,6 +21,12 @@ Isaac Sim is available through `#isaacsim`; the default IsaacLab packaging
 approach is the uv2nix package exposed through `#isaaclab`. Both commands are
 available in the default development shell.
 
+## Licensing
+
+This repository is licensed under the [MIT License](./LICENSE). The packaged
+NVIDIA software has separate terms. Read the package licensing audit in
+[LICENSE](./LICENSE) before using or distributing the packages.
+
 ## Usage
 
 Use in a flake-based project by adding this flake as an input:

@@ -43,6 +43,10 @@
     name = "${pname}_${version}";
     url = "https://downloads.isaacsim.nvidia.com/isaacsim-webrtc-streaming-client-${version}-linux-x86_64.deb";
     hash = "sha256-AbvTbfe5NhLuDlmcWlCPNlZPxP9PKkNUkx7LJzUTRRM=";
+    meta = {
+      license = lib.licenses.unfree;
+      hydraPlatforms = [];
+    };
   };
   appDir = "Isaac Sim WebRTC Streaming Client";
   runtimeLibs = [
@@ -123,7 +127,8 @@ in
       homepage = "https://docs.isaacsim.omniverse.nvidia.com/${version}/installation/manual_livestream_clients.html";
       downloadPage = "https://docs.isaacsim.omniverse.nvidia.com/${version}/installation/download.html#isaac-sim-latest-release";
       sourceProvenance = with lib.sourceTypes; [binaryNativeCode];
-      license = with lib.licenses; [unfree]; # https://docs.isaacsim.omniverse.nvidia.com/6.0.0/common/license-isaac-sim-webrtc-streaming-client.html
+      license = lib.licenses.unfree; # See LICENSE for the 2.0.0 terms.
+      hydraPlatforms = [];
       maintainers = [];
       platforms = ["x86_64-linux"];
       mainProgram = pname;
